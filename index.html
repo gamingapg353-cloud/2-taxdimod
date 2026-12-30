@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>3D Korzinka — supermarket o'yini</title>
+  <meta name="description"
+    content="Three.js va Blenderda yasalgan 3D supermarket: haqiqiy mahsulotlar, sotuvchi, skaner va to'lov.">
+  <meta name="theme-color" content="#e2182a">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e2182a'/%3E%3Cpath d='M7 13h18l-2 11H9zM11 13l4-7m6 7-4-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body data-holat="yuklanmoqda">
+  <canvas id="sahna"></canvas>
+
+  <!-- Tepada: olingan mahsulot va narxi -->
+  <header id="tepa" aria-live="polite">
+    <div class="tepa__asosiy">
+      <div id="tepaRasm" aria-hidden="true"></div>
+      <div class="tepa__nom"><b id="tepaNom"></b><span id="tepaKod"></span></div>
+      <div class="yorliq katta" id="tepaYorliq"><span id="tepaNarx">0</span><small>so'm</small></div>
+      <div class="tepa__jami"><span><i id="tepaYozuv">Savatda</i> <i id="tepaSoni">0 ta</i></span><b><span
+            id="tepaJami">0</span> so'm</b></div>
+    </div>
+    <ol id="tepaRoyxat"></ol>
+  </header>
+
+  <aside id="vazifa">
+    <h2>Xarid ro'yxati</h2>
+    <ul id="royxat"></ul>
+  </aside>
+
+  <div id="burchak">
+    <button id="savatBtn" type="button" title="Savatni ko'rish (B)"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 10h18l-2 10H5zM8 10l3-6m5 6-3-6" />
+      </svg><span id="savatSoni">0</span></button>
+    <button id="ovozBtn" type="button" title="Ovozni o'chirish" aria-pressed="true"><svg viewBox="0 0 24 24"
+        aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9z" />
+        <path class="tolqin" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+      </svg></button>
+  </div>
+
+  <div id="nishon" aria-hidden="true"></div>
+  <div id="maslahat" hidden></div>
+  <div id="pufaklar" aria-live="polite"></div>
+  <div id="xabar" role="status"></div>
+  <p id="boshqaruv"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>Shift</kbd> yugurish <kbd>E</kbd> kassa
+    <kbd>B</kbd> savat</p>
+  <div id="joystik" aria-hidden="true"><span></span></div>
+  <button id="eBtn" type="button">E</button>
+
+  <!-- Pastda: to'lov -->
+  <section id="tolov" hidden aria-label="To'lov turini tanlang">
+    <button type="button" data-usul="naqd"><svg viewBox="0 0 48 32" aria-hidden="true">
+        <rect x="2" y="4" width="44" height="24" rx="3" />
+        <circle cx="24" cy="16" r="6" />
+        <path d="M8 10v0M40 22v0" />
+      </svg><b>Naqd</b><span>Pul bilan</span></button>
+    <button type="button" data-usul="karta"><svg viewBox="0 0 48 32" aria-hidden="true">
+        <rect x="4" y="3" width="40" height="26" rx="4" />
+        <path d="M4 11h40M10 22h9" />
+      </svg><b>Karta</b><span>Uzcard, Humo, Visa</span></button>
+    <button type="button" data-usul="qr"><svg viewBox="0 0 48 32" aria-hidden="true">
+        <path d="M11 3h9v9h-9zM28 3h9v9h-9zM11 20h9v9h-9zM27 19h4v4h-4zM34 25h3v4h-3zM34 19h3M27 29h3" />
+      </svg><b>QR kod</b><span>Telefon orqali</span></button>
+  </section>
+
+  <section id="naqdPanel" class="panel" hidden aria-label="Naqd to'lov">
+    <div class="panel__bosh"><button type="button" class="orqaga" data-orqaga>Orqaga</button>
+      <p>To'lash kerak: <b id="naqdJami"></b></p>
+      <p>Berildi: <b id="naqdBerildi"></b></p><strong id="naqdQoldi"></strong>
+    </div>
+    <div class="berish">
+      <div id="berilgan"></div>
+      <button type="button" id="berBtn" class="asosiy">Sotuvchiga berish</button>
+    </div>
+    <div id="hamyon"></div>
+  </section>
+
+  <section id="kartaPanel" class="panel" hidden aria-label="Karta bilan to'lov">
+    <div class="panel__bosh"><button type="button" class="orqaga" data-orqaga>Orqaga</button>
+      <p>To'lash kerak: <b id="kartaSumma"></b></p><strong>Qaysi kartani tegizasiz?</strong>
+    </div>
+    <div id="kartalar"></div>
+  </section>
+
+  <section id="telefon" hidden data-bosqich="skaner" aria-label="QR kod bilan to'lov">
+    <div class="oyna"><i></i><i></i><i></i><i></i><span class="chiziq"></span></div>
+    <p class="skanerYozuv">QR kod qidirilmoqda…</p>
+    <div class="varaq">
+      <p>KORZINKA <span id="qrChek"></span></p>
+      <b id="qrSumma"></b>
+      <button type="button" id="qrTola" class="asosiy">To'lash</button>
+      <button type="button" class="orqaga" data-orqaga>Bekor qilish</button>
+      <div class="kutish">To'lov o'tmoqda…</div>
+      <div class="tayyor"><svg viewBox="0 0 24 24">
+          <path d="M5 13l4.5 4.5L19 7" />
+        </svg>To'landi</div>
+    </div>
+  </section>
+
+  <!-- Mahsulotni yaqindan ko'rish -->
+  <section id="korish" role="dialog" aria-labelledby="kNom">
+    <button type="button" id="kYop" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" />
+      </svg></button>
+    <p id="kBolim"></p>
+    <h2 id="kNom"></h2>
+    <p id="kIzoh"></p>
+    <div class="yorliq katta"><span id="kNarx"></span><small id="kBirlik"></small></div>
+    <div class="muddat"><b id="kSana"></b><i><span id="kYol"></span></i><small id="kMuddat"></small></div>
+    <div class="soni">
+      <div class="qadam"><button type="button" id="kKam" aria-label="Kamaytirish">−</button><output
+          id="kSoni"></output><button type="button" id="kKop" aria-label="Ko'paytirish">+</button></div>
+      <b id="kJami"></b>
+    </div>
+    <p id="kChek" aria-live="polite"></p>
+    <button type="button" id="kQosh" class="asosiy">Aravaga solish</button>
+    <h3>Shu bo'limdan</h3>
+    <ul id="kQator"></ul>
+    <dl>
+      <dt>Joyi</dt>
+      <dd id="kJoy"></dd>
+      <dt>Bo'lim</dt>
+      <dd id="kBol"></dd>
+    </dl>
+    <p id="kMaslahat">Aylantirish uchun suring</p>
+  </section>
+
+  <!-- Savat -->
+  <section id="savatPanel" class="oq" aria-label="Savat">
+    <h2>Savat</h2>
+    <ul id="savatRoyxat"></ul>
+    <div class="past"><b id="savatJami"></b><button type="button" id="savatYop" class="asosiy">Davom etish</button>
+    </div>
+  </section>
+
+  <!-- Chek -->
+  <section id="chekPanel" aria-label="Chek">
+    <div class="chek">
+      <h2>KORZINKA</h2>
+      <p>3D supermarket · Toshkent<br>Sotuvchi: Nilufar · Kassa 1<br><span id="chekSana"></span></p>
+      <table>
+        <tbody id="chekQator"></tbody>
+      </table>
+      <table>
+        <tbody id="chekJami"></tbody>
+      </table>
+      <p class="kichik">O'yin cheki. Haqiqiy pul yechilmaydi.</p>
+    </div>
+    <p id="natija"></p>
+    <button type="button" id="yangiBtn" class="asosiy">Yangi xarid</button>
+  </section>
+
+  <!-- Boshlanish -->
+  <section id="menyu">
+    <div class="menyu__ich">
+      <h1>3D <span>Korzinka</span></h1>
+      <p>Aravani itaring, javondan haqiqiy mahsulotlarni oling va kassada to'lang.</p>
+      <button type="button" id="boshlaBtn" class="asosiy" disabled>Yuklanmoqda…</button>
+      <p id="yuklash">Do'kon ochilmoqda, bir necha soniya.</p>
+      <ul class="tugmalar">
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish</li>
+        <li><kbd>Sichqon</kbd> qarash, bosib mahsulotni ko'rish</li>
+        <li><kbd>E</kbd> sotuvchiga berish</li>
+        <li class="barmoq">Chapdagi doira bilan yuring, ekranni surib qarang, mahsulotni ko'rish uchun ustiga bosing</li>
+        <li class="barmoq"><kbd>E</kbd> sotuvchiga berish</li>
+      </ul>
+    </div>
+    <footer class="menyu__past">
+      <dl>
+        <div><dt id="mSoni"></dt><dd>haqiqiy mahsulot</dd></div>
+        <div><dt id="mDona"></dt><dd>dona javonlarda</dd></div>
+        <div><dt>3 xil</dt><dd>to'lov: naqd, karta, QR</dd></div>
+      </dl>
+      <button type="button" id="manbaBtn">Manbalar</button>
+    </footer>
+  </section>
+
+  <div id="parda" aria-hidden="true"></div>
+
+  <dialog id="manba" aria-label="Manbalar">
+    <h2>Manbalar</h2>
+    <dl>
+      <dt>Narxlar va shtrix-kodlar</dt>
+      <dd><a href="https://narxbozor.uz" target="_blank" rel="noopener">narxbozor.uz</a> — Toshkent do'konlaridagi narxlar, 2026-yil dekabrgacha yig'ilgan. Bugungi narx boshqacha bo'lishi mumkin. Yaroqlilik sanalari o'yin uchun taxminiy.</dd>
+      <dt>Qadoq suratlari</dt>
+      <dd><a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> ishtirokchilari, <a
+          href="https://creativecommons.org/licenses/by-sa/3.0/deed" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+        Suratlar qirqilib, 3D modellarga yopishtirilgan.</dd>
+      <dt>Obi non surati</dt>
+      <dd><a href="https://commons.wikimedia.org/wiki/File:Uzbek_bread,_obi_non,_lepyoshka.jpg" target="_blank"
+          rel="noopener">Benjamin Goetzinger</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed"
+          target="_blank" rel="noopener">CC BY-SA 4.0</a>, qirqilgan.</dd>
+      <dt>Mevalar</dt>
+      <dd><a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0</dd>
+      <dt>Odamlar</dt>
+      <dd><a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft
+          Rocketbox</a>, MIT. Kiyim rangi o'zgartirilgan.</dd>
+      <dt>Dastur</dt>
+      <dd><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> va qrcode-generator, MIT. Do'kon, arava
+        va jihozlar Blenderda yasalgan.</dd>
+    </dl>
+    <p>Bu o'quv loyihasi. «Korzinka» va boshqa savdo belgilari o'z egalariga tegishli.</p>
+    <form method="dialog"><button class="asosiy">Yopish</button></form>
+  </dialog>
+
+  <script src="./js/vendor/three.bundle.js"></script>
+  <script src="./js/products.js"></script>
+  <script src="./js/models.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/cashier.js"></script>
+  <script src="./js/player.js"></script>
+  <script src="./js/checkout.js"></script>
+  <script src="./js/korish.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+
+</html>

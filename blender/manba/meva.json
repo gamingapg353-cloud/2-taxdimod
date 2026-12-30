@@ -1,0 +1,64 @@
+{
+ "olma": {
+  "fayl": "meva/food_apple_01/yengil.gltf",
+  "katak": [
+   0,
+   0.5021961932650073,
+   0.33203125,
+   1
+  ],
+  "uch": 260
+ },
+ "banan": {
+  "fayl": "meva/bananas/yengil.gltf",
+  "katak": [
+   0.33349609375,
+   0.5021961932650073,
+   0.66552734375,
+   1
+  ],
+  "uch": 600,
+  "obyekt": "bananas_bunch"
+ },
+ "anor": {
+  "fayl": "meva/food_pomegranate_01/yengil.gltf",
+  "katak": [
+   0.6669921875,
+   0.5021961932650073,
+   0.9990234375,
+   1
+  ],
+  "uch": 260
+ },
+ "limon": {
+  "fayl": "meva/lemon/yengil.gltf",
+  "katak": [
+   0,
+   0.002196193265007307,
+   0.33203125,
+   0.5
+  ],
+  "uch": 260
+ },
+ "piyoz": {
+  "fayl": "meva/yellow_onion/yengil.gltf",
+  "katak": [
+   0.6669921875,
+   0.002196193265007307,
+   0.9990234375,
+   0.5
+  ],
+  "uch": 260
+ },
+ "nok": {
+  "fayl": "meva/food_pears_asian_01/yengil.gltf",
+  "katak": [
+   0.33349609375,
+   0.002196193265007307,
+   0.66552734375,
+   0.5
+  ],
+  "uch": 260,
+  "obyekt": "01_b"
+ }
+}
